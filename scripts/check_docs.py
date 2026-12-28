@@ -100,7 +100,7 @@ def main() -> int:
                 src_path = REPO_ROOT / src_rel
                 if not src_path.exists():
                     errors.append(f"{rel_md}: frontmatter source '{src_rel}' does not exist")
-                else:
+                elif src_path.is_file():
                     live = sha12(src_path)
                     if live != recorded:
                         warnings.append(
