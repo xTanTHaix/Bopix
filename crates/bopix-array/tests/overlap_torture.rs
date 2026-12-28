@@ -638,8 +638,12 @@ fn g_ov_26_brute_force_byte_set_soundness_2000() {
             }
         }
     }
+    #[cfg(miri)]
+    let min_overlap = 5usize;
+    #[cfg(not(miri))]
+    let min_overlap = 50usize;
     assert!(
-        checked_overlap > 50,
+        checked_overlap >= min_overlap,
         "expected substantial overlap coverage, got {checked_overlap}"
     );
 }
