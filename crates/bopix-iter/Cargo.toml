@@ -1,0 +1,27 @@
+[package]
+name = "bopix-iter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = ["std"]
+std = [
+    "bopix-error/std",
+    "bopix-mem/std",
+    "bopix-dtype/std",
+    "bopix-array/std",
+    "bopix-verified/std",
+]
+
+[dependencies]
+bopix-error = { workspace = true }
+bopix-mem = { workspace = true }
+bopix-dtype = { workspace = true }
+bopix-array = { workspace = true }
+bopix-verified = { workspace = true }
+
+[lints]
+workspace = true
