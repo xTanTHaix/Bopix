@@ -1568,7 +1568,7 @@ mod tests {
                     total: 10,
                 },
                 ErrorCode::DTypeInvalidFieldOffset,
-                "field `{field}` range [4..4+8] invalid for struct size 10".replace("{field}", "f"),
+                "field `f` range [4..4+8] invalid for struct size 10",
             ),
             (
                 DTypeError::ScalarOutOfRange {
