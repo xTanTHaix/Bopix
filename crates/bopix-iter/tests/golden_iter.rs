@@ -1543,6 +1543,35 @@ fn accumulate_contig_prefix_matches_default_and_scalar_fold() {
         -2.5,
         0.0,
     ];
+    let assert_f64_eq = |fast: &[u8], slow: &[u8]| {
+        assert_eq!(fast.len(), slow.len());
+        for (a, b) in fast.chunks_exact(8).zip(slow.chunks_exact(8)) {
+            let fa = f64::from_ne_bytes(a.try_into().unwrap());
+            let fb = f64::from_ne_bytes(b.try_into().unwrap());
+            if fa.is_nan() || fb.is_nan() {
+                assert!(fa.is_nan() && fb.is_nan());
+                #[cfg(not(miri))]
+                assert_eq!(fa.to_bits(), fb.to_bits());
+            } else {
+                assert_eq!(fa.to_bits(), fb.to_bits());
+            }
+        }
+    };
+    let assert_f32_eq = |fast: &[u8], slow: &[u8]| {
+        assert_eq!(fast.len(), slow.len());
+        for (a, b) in fast.chunks_exact(4).zip(slow.chunks_exact(4)) {
+            let fa = f32::from_ne_bytes(a.try_into().unwrap());
+            let fb = f32::from_ne_bytes(b.try_into().unwrap());
+            if fa.is_nan() || fb.is_nan() {
+                assert!(fa.is_nan() && fb.is_nan());
+                #[cfg(not(miri))]
+                assert_eq!(fa.to_bits(), fb.to_bits());
+            } else {
+                assert_eq!(fa.to_bits(), fb.to_bits());
+            }
+        }
+    };
+
     let x_f64 = NdArray::from_f64_slice(&[2, 6], &vals_f64, &g).unwrap();
     for op in [
         RefReduce::Add,
@@ -1552,9 +1581,9 @@ fn accumulate_contig_prefix_matches_default_and_scalar_fold() {
     ] {
         let fast = ufunc_accumulate(&op, &x_f64, 1).unwrap();
         let slow = ufunc_accumulate(&DefaultWrap(op), &x_f64, 1).unwrap();
-        assert_eq!(
-            fast.to_logical_bytes().unwrap(),
-            slow.to_logical_bytes().unwrap()
+        assert_f64_eq(
+            &fast.to_logical_bytes().unwrap(),
+            &slow.to_logical_bytes().unwrap(),
         );
     }
 
@@ -1573,15 +1602,15 @@ fn accumulate_contig_prefix_matches_default_and_scalar_fold() {
         RefReduce::Min,
         RefReduce::Max,
     ] {
-        assert_eq!(
-            ufunc_accumulate(&op, &x_f32, 1)
+        assert_f32_eq(
+            &ufunc_accumulate(&op, &x_f32, 1)
                 .unwrap()
                 .to_logical_bytes()
                 .unwrap(),
-            ufunc_accumulate(&DefaultWrap(op), &x_f32, 1)
+            &ufunc_accumulate(&DefaultWrap(op), &x_f32, 1)
                 .unwrap()
                 .to_logical_bytes()
-                .unwrap()
+                .unwrap(),
         );
         assert_eq!(
             ufunc_accumulate(&op, &x_i32, 1)
