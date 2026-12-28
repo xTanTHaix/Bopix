@@ -24,7 +24,7 @@ last_updated: 2026-12-28
 | `crates/bopix-array/src/element.rs` | [bopix-array/element.md](./crates/bopix-array/element.md) | P1 | active | `791db1530bb5` |
 | `crates/bopix-array/src/factories.rs` | [bopix-array/factories.md](./crates/bopix-array/factories.md) | P1 | active | `43682c8cc1ef` |
 | `crates/bopix-array/src/flags.rs` | [bopix-array/flags.md](./crates/bopix-array/flags.md) | P1 | active | `ff85454147e8` |
-| `crates/bopix-array/src/indexing.rs` | [bopix-array/indexing.md](./crates/bopix-array/indexing.md) | P1 | active | `89b550985538` |
+| `crates/bopix-array/src/indexing.rs` | [bopix-array/indexing.md](./crates/bopix-array/indexing.md) | P1 | active | `89b590985538` |
 | `crates/bopix-array/src/lib.rs` | [bopix-array/lib.md](./crates/bopix-array/lib.md) | P1 | active | `9bddc4b79616` |
 | `crates/bopix-array/src/manip.rs` | [bopix-array/manip.md](./crates/bopix-array/manip.md) | P1 | active | `378c9a9b2c39` |
 | `crates/bopix-array/src/ndarray.rs` | [bopix-array/ndarray.md](./crates/bopix-array/ndarray.md) | P1 | active | `4f51741cf1d8` |

@@ -93,7 +93,7 @@ flowchart LR
 | [lib.md](./lib.md) | [lib.rs](../../../crates/bopix-mem/src/lib.rs) | Crate root, `#![no_std]` / `#![deny(unsafe_code)]`, public re-exports | No |
 | [aligned_alloc.md](./aligned_alloc.md) | [aligned_alloc.rs](../../../crates/bopix-mem/src/aligned_alloc.rs) | 64-byte aligned `OwnedBlock`, `dangling_aligned_ptr`, `align_up_64`, `IntrusiveFreeStack` | Yes (module) |
 | [export_guard.md](./export_guard.md) | [export_guard.rs](../../../crates/bopix-mem/src/export_guard.rs) | Single-word `AtomicExportState` & `ExportStateSnapshot` | No |
-| [governor.md](./governor.md) | [governor.rs](../../../crates/bopix-mem/src/governor.md) | `MemoryGovernor`, `ReservationGuard`, `EvictionPolicy`, `MemoryStats` | No |
+| [governor.md](./governor.md) | [governor.rs](../../../crates/bopix-mem/src/governor.rs) | `MemoryGovernor`, `ReservationGuard`, `EvictionPolicy`, `MemoryStats` | No |
 | [pool.md](./pool.md) | [pool.rs](../../../crates/bopix-mem/src/pool.rs) | TLSF-8 `PoolCore`, `PoolConfig`, `PoolStats`, `size_to_bin` | No |
 | [raw_buffer.md](./raw_buffer.md) | [raw_buffer.rs](../../../crates/bopix-mem/src/raw_buffer.rs) | `RawBuffer`, `BufferBacking`, `ExternalBufferOwner` | Yes (module) |
 | [shared_buffer.md](./shared_buffer.md) | [shared_buffer.rs](../../../crates/bopix-mem/src/shared_buffer.rs) | `SharedBuffer`, `ReadLease`, `WriteLease`, `ExportLease` | Yes (targeted) |
