@@ -26,6 +26,8 @@ jobs:
           persist-credentials: false
       - name: Run invariants check
         run: python3 scripts/check_invariants.py
+      - name: Validate engineering wiki docs
+        run: python3 scripts/check_docs.py --warn-stale
 
   codeql:
     name: CodeQL (Rust)
@@ -73,7 +75,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit GitHub Actions workflows
-        uses: zizmorcore/zizmor-action@v1
+        uses: zizmorcore/zizmor-action@v0.9.2
 
   cargo-audit:
     name: Cargo Audit (RustSec)
