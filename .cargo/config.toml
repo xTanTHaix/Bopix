@@ -1,0 +1,10 @@
+# Bopix workspace cargo configuration.
+# Fast-math flags are intentionally forbidden to preserve IEEE 754 / IEEE 1788 guarantees.
+
+[build]
+# Keep incremental builds clean and deterministic across GNU/MSVC/wasm32.
+
+[alias]
+check-nostd = "check --workspace --no-default-features --target wasm32-unknown-unknown"
+lint = "clippy --workspace --all-targets -- -D warnings"
+lint-nostd = "clippy --workspace --no-default-features --all-targets -- -D warnings"

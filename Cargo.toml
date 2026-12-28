@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/bopix-error",
+    "crates/bopix-mem",
+    "crates/bopix-dtype",
+    "crates/bopix-quant",
+    "crates/bopix-array",
+    "crates/bopix-verified",
+    "crates/bopix-iter",
+]
+default-members = [
+    "crates/bopix-error",
+    "crates/bopix-mem",
+    "crates/bopix-dtype",
+    "crates/bopix-quant",
+    "crates/bopix-array",
+    "crates/bopix-verified",
+    "crates/bopix-iter",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["bopix contributors"]
+publish = false
+
+[workspace.dependencies]
+bopix-error = { path = "crates/bopix-error", default-features = false }
+bopix-mem = { path = "crates/bopix-mem", default-features = false }
+bopix-dtype = { path = "crates/bopix-dtype", default-features = false }
+bopix-array = { path = "crates/bopix-array", default-features = false }
+bopix-verified = { path = "crates/bopix-verified", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+cast_lossless = "warn"
+checked_conversions = "warn"
+missing_safety_doc = "deny"
+
+[profile.dev]
+overflow-checks = true
+debug = true
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+panic = "unwind"
+
+[profile.bench]
+inherits = "release"
+debug = 1
