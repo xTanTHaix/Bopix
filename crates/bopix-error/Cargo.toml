@@ -1,0 +1,15 @@
+[package]
+name = "bopix-error"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Zero-dependency no_std error codes and compiler-grade ASCII diagnostics for bopix"
+publish.workspace = true
+
+[features]
+default = []
+std = []
+
+[lints]
+workspace = true
