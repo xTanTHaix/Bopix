@@ -3,6 +3,7 @@ name = "bopix-error"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 description = "Zero-dependency no_std error codes and compiler-grade ASCII diagnostics for bopix"
 publish.workspace = true
