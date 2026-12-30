@@ -2,7 +2,7 @@
 title: "crates/bopix-error/src/codes.rs"
 crate: bopix-error
 source: crates/bopix-error/src/codes.rs
-source_sha256: 06fc203105c2
+source_sha256: 1d13c14d6f79
 status: active
 phase: P1
 last_updated: 2026-12-31
@@ -20,7 +20,7 @@ last_updated: 2026-12-31
   - **Iter (`501..=549`, 11 variants):** `IterEmptyOperandList = 501`, `IterNoReductionIdentity = 502`, `IterInvalidTileSize = 503`, `IterStencilRadiusMismatch = 504`, `IterInvalidStencilBoundary = 505`, `IterReduceAtEmptyIndex = 506`, `IterScatterShapeMismatch = 507`, `IterOutputShapeMismatch = 508`, `IterOutputDTypeMismatch = 509`, `IterUnsupportedOpDType = 510`, `IterWhereMaskShapeMismatch = 511`.
   - **Verified (`551..=599`, 8 variants):** `VerifiedInvalidIntervalBounds = 551`, `VerifiedDivisionByZeroInterval = 552`, `VerifiedDomainError = 553`, `VerifiedEmptyIntervalResult = 554`, `VerifiedInvalidDecimalFormat = 555`, `VerifiedOverflow = 556`, `VerifiedNonFiniteValue = 557`, `VerifiedEftInvariantViolated = 558`.
   - **Simd (`601..=699`, 8 variants):** `SimdIeeeException = 601`, `SimdUnsupportedArchTier = 602`, `SimdInvalidBufferLength = 603`, `SimdNonFiniteSpecialDomain = 604`, `SimdUnsupportedDType = 605`, `SimdAlignmentError = 606`, `SimdCoeffValidationFailed = 607`, `SimdInvalidFloatFormatParam = 608`.
-  - Range `701..=1599` is reserved for future phases (note: the rustdoc header comment on `ErrorCode` in `codes.rs` still mentions `601..=1599` as reserved, though `601..=608` are assigned and `category()` maps `601..=699 => "SimdError"`).
+  - Range `701..=1599` is reserved for Phases 4 through 9.
 - `pub const fn as_u16(self) -> u16`: casts the enum discriminant to `u16`.
 - `pub const fn from_u16(code: u16) -> Option<Self>`: exhaustive match returning `Some(variant)` for the 86 assigned numbers and `None` otherwise.
 - `pub const fn category(self) -> &'static str`: maps numeric ranges to `"MemError"` (`101..=199`), `"ShapeError"` (`201..=299`), `"DTypeError"` (`301..=399`), `"QuantError"` (`401..=499`), `"IterError"` (`501..=549`), `"VerifiedError"` (`551..=599`), `"SimdError"` (`601..=699`), and fallback `"EngineError"`.

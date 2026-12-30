@@ -11,7 +11,8 @@ use core::fmt;
 /// - `401..=499`: Sub-byte / FP8 quantization (`bopix-quant`)
 /// - `501..=549`: Iterator, reduction, and stencil dispatch (`bopix-iter`)
 /// - `551..=599`: Verified interval and double-double arithmetic (`bopix-verified`)
-/// - `601..=1599`: Reserved for Phases 3 through 9
+/// - `601..=699`: Multi-ISA SIMD dispatch, IEEE error context, and math kernels (`bopix-simd`)
+/// - `701..=1599`: Reserved for Phases 4 through 9
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 #[non_exhaustive]
 #[repr(u16)]

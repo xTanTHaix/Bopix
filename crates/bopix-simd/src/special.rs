@@ -8,9 +8,11 @@
 //! # Accuracy strategy
 //!
 //! - `erf`/`erfc`: Clenshaw Chebyshev evaluation of `erf(x)/x` on `x² ∈ [0, 4]` and
-//!   of `erfcx(x) = exp(x²) erfc(x)` on `[0, 8]` split into four Chebyshev panels;
-//!   beyond 8 the asymptotic `erfcx` series is used and `exp(-x²)` is evaluated in
-//!   double-double, so the tail is never formed as `1 - erf(x)`.
+//!   of `erfcx(x) = exp(x²) erfc(x)` on `[0, 6]` across Chebyshev panels; beyond
+//!   `6.0` (up to `27.5`), the double-double Laplace continued fraction `erfc_tail_dd`
+//!   is multiplied directly by double-double `exp(-x²)` (with a `2^64` shift for
+//!   `26.5 < x <= 27.5` to avoid double rounding in subnormals), returning `0.0` above
+//!   `27.5` so the tail is never formed as `1 - erf(x)`.
 //! - `gamma`/`lgamma`: double-double Stirling series after shifting `x` to `>= 20`,
 //!   with reflection for negative non-integer inputs.
 //! - `digamma`: double-double recurrence shift to `x >= 16` plus the Bernoulli

@@ -46,7 +46,7 @@ last_updated: 2026-12-31
 | `crates/bopix-dtype/src/scalar_value.rs` | [bopix-dtype/scalar_value.md](./crates/bopix-dtype/scalar_value.md) | P1 | active | `31ac83461d1e` |
 | `crates/bopix-dtype/src/string_slot.rs` | [bopix-dtype/string_slot.md](./crates/bopix-dtype/string_slot.md) | P1 | active | `61f3adef93a9` |
 | `crates/bopix-dtype/src/structured.rs` | [bopix-dtype/structured.md](./crates/bopix-dtype/structured.md) | P1 | active | `d252154c1248` |
-| `crates/bopix-error/src/codes.rs` | [bopix-error/codes.md](./crates/bopix-error/codes.md) | P1 | active | `06fc203105c2` |
+| `crates/bopix-error/src/codes.rs` | [bopix-error/codes.md](./crates/bopix-error/codes.md) | P1 | active | `1d13c14d6f79` |
 | `crates/bopix-error/src/diagnostic.rs` | [bopix-error/diagnostic.md](./crates/bopix-error/diagnostic.md) | P1 | active | `1e1eaca8a3d1` |
 | `crates/bopix-error/src/lib.rs` | [bopix-error/lib.md](./crates/bopix-error/lib.md) | P1 | active | `acc3e92cda8b` |
 | `crates/bopix-error/src/types.rs` | [bopix-error/types.md](./crates/bopix-error/types.md) | P1 | active | `2966a36b7a3c` |
@@ -87,7 +87,7 @@ last_updated: 2026-12-31
 | `crates/bopix-simd/src/kernels.rs` | [bopix-simd/kernels.md](./crates/bopix-simd/kernels.md) | P3 | active | `069ce8c2d1ab` |
 | `crates/bopix-simd/src/lib.rs` | [bopix-simd/lib.md](./crates/bopix-simd/lib.md) | P3 | active | `c9729110a03c` |
 | `crates/bopix-simd/src/range_reduce.rs` | [bopix-simd/range_reduce.md](./crates/bopix-simd/range_reduce.md) | P3 | active | `9206467830de` |
-| `crates/bopix-simd/src/special.rs` | [bopix-simd/special.md](./crates/bopix-simd/special.md) | P3 | active | `da41c53bba89` |
+| `crates/bopix-simd/src/special.rs` | [bopix-simd/special.md](./crates/bopix-simd/special.md) | P3 | active | `b64c6043e180` |
 | `crates/bopix-simd/src/transcendental.rs` | [bopix-simd/transcendental.md](./crates/bopix-simd/transcendental.md) | P3 | active | `26e43ede9a5c` |
 | `crates/bopix-verified/src/dd128.rs` | [bopix-verified/dd128.md](./crates/bopix-verified/dd128.md) | P2 | active | `d9fb53fe8c83` |
 | `crates/bopix-verified/src/eft.rs` | [bopix-verified/eft.md](./crates/bopix-verified/eft.md) | P2 | active | `9a2143659497` |

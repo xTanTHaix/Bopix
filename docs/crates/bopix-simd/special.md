@@ -2,7 +2,7 @@
 title: "crates/bopix-simd/src/special.rs"
 crate: bopix-simd
 source: crates/bopix-simd/src/special.rs
-source_sha256: da41c53bba89
+source_sha256: b64c6043e180
 status: active
 phase: P3
 last_updated: 2026-12-31
@@ -53,7 +53,7 @@ flowchart LR
 
 ## Invariants & Edge Cases
 
-- **Doc vs code detail on `erfc`:** The module header mentions Chebyshev panels on `[0, 8]`, whereas `erfc_positive` switches from Chebyshev (`ERFCX_MID_B_CHEB`) to the `DD128` continued fraction `erfc_tail_dd(x, 40)` at `x > 6.0` (and `32` steps above `8.0`).
+- **`erfc` switching boundary:** `erfc_positive` uses four Chebyshev panels across `[0, 6]` and switches to the `DD128` Laplace continued fraction `erfc_tail_dd(x, 40)` at `x > 6.0` (`32` steps above `8.0`, returning `0.0` above `27.5`), matching its module header comment.
 - **Poles & infinities:** `gamma(0.0) = +inf`, `gamma(-0.0) = -inf`, `gamma(-n) = NaN`, `lgamma(-n) = +inf`, `digamma(0.0) = -inf`, `digamma(-0.0) = +inf`, `y0(0)/y1(0) = -inf`, `y0(x<0)/y1(x<0) = NaN`. `beta(0.0, 2.0) = +inf`, `beta(-0.0, 2.0) = -inf`, `beta(-1.0, 2.0) = NaN`, `beta(-0.5, -0.5) = 0.0`.
 - **Single-pass `NaN` propagation:** `logsumexp` returns `NaN` if any element is `NaN`; `softmax_f64_slice` fills the entire `dst` slice with `NaN` if any input is `NaN` or all inputs are `-inf`.
 - **No `unsafe`:** Contains zero `unsafe` blocks (the single `unsafe` token is in a doc comment); inherits `#![deny(unsafe_code)]` from [lib.md](./lib.md).
