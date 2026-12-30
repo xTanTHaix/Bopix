@@ -132,6 +132,28 @@ jobs:
           key: wasm32-stable
       - name: Check wasm32-unknown-unknown (--no-default-features)
         run: cargo check --workspace --no-default-features --target wasm32-unknown-unknown
+      - name: Check bopix-simd wasm32-unknown-unknown (+simd128)
+        env:
+          RUSTFLAGS: -C target-feature=+simd128
+        run: cargo check -p bopix-simd --no-default-features --target wasm32-unknown-unknown
+
+  simd-features:
+    name: SIMD Features (f16c + avx512)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: simd-features
+      - name: Clippy & test bopix-simd (--features f16c)
+        run: cargo clippy -p bopix-simd --features f16c --all-targets -- -D warnings && cargo test -p bopix-simd --features f16c
+      - name: Clippy & check bopix-simd (--features avx512)
+        run: cargo clippy -p bopix-simd --features avx512 --all-targets -- -D warnings
 
   coverage:
     name: Coverage (llvm-cov)

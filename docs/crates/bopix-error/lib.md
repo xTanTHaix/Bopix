@@ -2,10 +2,10 @@
 title: "crates/bopix-error/src/lib.rs"
 crate: bopix-error
 source: crates/bopix-error/src/lib.rs
-source_sha256: b8761bf58c7b
+source_sha256: acc3e92cda8b
 status: active
 phase: P1
-last_updated: 2026-12-28
+last_updated: 2026-12-31
 ---
 
 > **Lead Paragraph:** Crate root for `bopix-error`, enforcing `#![no_std]` and `#![forbid(unsafe_code)]` while linking `alloc` to support heap-backed diagnostic payloads. It declares the three private submodules and re-exports the crate's complete public API surface without adding runtime logic.
@@ -16,7 +16,7 @@ Re-exported public symbols:
 
 - From [codes.md](./codes.md): `ErrorCode`
 - From [diagnostic.md](./diagnostic.md): `format_broadcast_mismatch`
-- From [types.md](./types.md): `ArrayError`, `BroadcastMismatch`, `DTypeError`, `EngineError`, `IterError`, `MemError`, `QuantError`, `VerifiedError`
+- From [types.md](./types.md): `ArrayError`, `BroadcastMismatch`, `DTypeError`, `EngineError`, `IterError`, `MemError`, `QuantError`, `SimdError`, `VerifiedError`
 
 No public functions, traits, or types are defined directly in `lib.rs`.
 
@@ -30,7 +30,7 @@ flowchart LR
     codes["mod codes"]
     diag["mod diagnostic"]
     types["mod types"]
-    pub_api["Public API: ErrorCode, format_broadcast_mismatch, 7 error enums, BroadcastMismatch"]
+    pub_api["Public API: ErrorCode, format_broadcast_mismatch, 8 error enums, BroadcastMismatch"]
 
     root --> codes
     root --> diag
@@ -51,4 +51,4 @@ flowchart LR
 
 - Source: [lib.rs](../../../crates/bopix-error/src/lib.rs)
 - Calls / uses: [codes.md](./codes.md), [diagnostic.md](./diagnostic.md), [types.md](./types.md)
-- Used by: Crate overview [README.md](./README.md) and downstream crates including [`bopix-mem`](../bopix-mem/README.md)
+- Used by: Crate overview [README.md](./README.md) and downstream crates including [`bopix-mem`](../bopix-mem/README.md) and [`bopix-simd`](../bopix-simd/README.md)

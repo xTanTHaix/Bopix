@@ -1223,6 +1223,194 @@ impl Error for IterError {
     }
 }
 
+/// Failures produced by `bopix-simd` (multi-ISA dispatch, IEEE error context, and math kernels).
+#[derive(Clone, Eq, PartialEq, Debug)]
+#[non_exhaustive]
+pub enum SimdError {
+    /// Floating-point exception raised when thread-local `ErrAction::Raise` is active.
+    IeeeException {
+        /// Operation that raised the exception.
+        op: &'static str,
+        /// Bitmask of `IeeeFlags` bits captured at raise time.
+        flags: u8,
+    },
+    /// Caller explicitly requested a `SimdTier` unsupported by the current CPU or build.
+    UnsupportedArchTier {
+        /// Human-readable tier label that was requested.
+        requested: &'static str,
+    },
+    /// Slice kernel invoked with mismatched `lhs` / `rhs` / `dst` lengths.
+    InvalidBufferLength {
+        /// Operation that observed the mismatch.
+        op: &'static str,
+        /// Required uniform element count.
+        expected: usize,
+        /// Offending slice element count.
+        actual: usize,
+    },
+    /// Strict special-function call rejected an invalid domain value.
+    NonFiniteSpecialDomain {
+        /// Operation that rejected the domain.
+        op: &'static str,
+    },
+    /// Kernel does not support the provided element dtype.
+    UnsupportedDType {
+        /// Operation that rejected the dtype.
+        op: &'static str,
+        /// Formatted dtype string.
+        dtype: String,
+    },
+    /// Explicitly aligned kernel called with an unaligned slice.
+    AlignmentError {
+        /// Required byte alignment.
+        required: usize,
+        /// Actual byte offset of the offending slice.
+        actual_offset: usize,
+    },
+    /// Internal self-check detected a malformed polynomial constant table.
+    CoeffValidationFailed {
+        /// Identifier of the constant table that failed validation.
+        table: &'static str,
+    },
+    /// Invalid parameter passed to a batch float converter.
+    InvalidFloatFormatParam {
+        /// Explanation of the invalid parameter.
+        reason: &'static str,
+    },
+    /// Wrapped memory error.
+    Mem(MemError),
+    /// Wrapped dtype error.
+    DType(DTypeError),
+    /// Wrapped array error.
+    Array(ArrayError),
+    /// Wrapped iterator error.
+    Iter(IterError),
+}
+
+impl SimdError {
+    /// Returns the stable diagnostic code for this error.
+    #[inline]
+    #[must_use]
+    pub const fn code(&self) -> ErrorCode {
+        match self {
+            Self::IeeeException { .. } => ErrorCode::SimdIeeeException,
+            Self::UnsupportedArchTier { .. } => ErrorCode::SimdUnsupportedArchTier,
+            Self::InvalidBufferLength { .. } => ErrorCode::SimdInvalidBufferLength,
+            Self::NonFiniteSpecialDomain { .. } => ErrorCode::SimdNonFiniteSpecialDomain,
+            Self::UnsupportedDType { .. } => ErrorCode::SimdUnsupportedDType,
+            Self::AlignmentError { .. } => ErrorCode::SimdAlignmentError,
+            Self::CoeffValidationFailed { .. } => ErrorCode::SimdCoeffValidationFailed,
+            Self::InvalidFloatFormatParam { .. } => ErrorCode::SimdInvalidFloatFormatParam,
+            Self::Mem(err) => err.code(),
+            Self::DType(err) => err.code(),
+            Self::Array(err) => err.code(),
+            Self::Iter(err) => err.code(),
+        }
+    }
+}
+
+impl From<MemError> for SimdError {
+    #[inline]
+    fn from(err: MemError) -> Self {
+        Self::Mem(err)
+    }
+}
+
+impl From<DTypeError> for SimdError {
+    #[inline]
+    fn from(err: DTypeError) -> Self {
+        Self::DType(err)
+    }
+}
+
+impl From<ArrayError> for SimdError {
+    #[inline]
+    fn from(err: ArrayError) -> Self {
+        Self::Array(err)
+    }
+}
+
+impl From<IterError> for SimdError {
+    #[inline]
+    fn from(err: IterError) -> Self {
+        Self::Iter(err)
+    }
+}
+
+impl fmt::Display for SimdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Mem(err) => fmt::Display::fmt(err, f),
+            Self::DType(err) => fmt::Display::fmt(err, f),
+            Self::Array(err) => fmt::Display::fmt(err, f),
+            Self::Iter(err) => fmt::Display::fmt(err, f),
+            Self::IeeeException { op, flags } => write_diag(
+                f,
+                self.code(),
+                format_args!("floating-point exception in `{op}` (flags: 0x{flags:02X})"),
+            ),
+            Self::UnsupportedArchTier { requested } => write_diag(
+                f,
+                self.code(),
+                format_args!("SIMD tier `{requested}` is not supported by this CPU or build"),
+            ),
+            Self::InvalidBufferLength {
+                op,
+                expected,
+                actual,
+            } => write_diag(
+                f,
+                self.code(),
+                format_args!(
+                    "slice length mismatch in `{op}`: expected {expected} elements, got {actual}"
+                ),
+            ),
+            Self::NonFiniteSpecialDomain { op } => write_diag(
+                f,
+                self.code(),
+                format_args!("operation `{op}` received a value outside its strict domain"),
+            ),
+            Self::UnsupportedDType { op, dtype } => write_diag(
+                f,
+                self.code(),
+                format_args!("operation `{op}` does not support dtype `{dtype}`"),
+            ),
+            Self::AlignmentError {
+                required,
+                actual_offset,
+            } => write_diag(
+                f,
+                self.code(),
+                format_args!(
+                    "aligned kernel requires {required}-byte alignment, slice offset is {actual_offset}"
+                ),
+            ),
+            Self::CoeffValidationFailed { table } => write_diag(
+                f,
+                self.code(),
+                format_args!("polynomial constant table `{table}` failed validation"),
+            ),
+            Self::InvalidFloatFormatParam { reason } => write_diag(
+                f,
+                self.code(),
+                format_args!("invalid float format parameter: {reason}"),
+            ),
+        }
+    }
+}
+
+impl Error for SimdError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Mem(err) => Some(err),
+            Self::DType(err) => Some(err),
+            Self::Array(err) => Some(err),
+            Self::Iter(err) => Some(err),
+            _ => None,
+        }
+    }
+}
+
 /// Unified top-level error type spanning all `bopix` crates.
 #[derive(Clone, Eq, PartialEq, Debug)]
 #[non_exhaustive]
@@ -1239,6 +1427,8 @@ pub enum EngineError {
     Iter(IterError),
     /// Verified interval / double-double arithmetic error.
     Verified(VerifiedError),
+    /// SIMD dispatch / kernel error.
+    Simd(SimdError),
 }
 
 impl EngineError {
@@ -1253,6 +1443,7 @@ impl EngineError {
             Self::Array(err) => err.code(),
             Self::Iter(err) => err.code(),
             Self::Verified(err) => err.code(),
+            Self::Simd(err) => err.code(),
         }
     }
 }
@@ -1299,6 +1490,13 @@ impl From<VerifiedError> for EngineError {
     }
 }
 
+impl From<SimdError> for EngineError {
+    #[inline]
+    fn from(err: SimdError) -> Self {
+        Self::Simd(err)
+    }
+}
+
 impl fmt::Display for EngineError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -1308,6 +1506,7 @@ impl fmt::Display for EngineError {
             Self::Array(err) => fmt::Display::fmt(err, f),
             Self::Iter(err) => fmt::Display::fmt(err, f),
             Self::Verified(err) => fmt::Display::fmt(err, f),
+            Self::Simd(err) => fmt::Display::fmt(err, f),
         }
     }
 }
@@ -1321,6 +1520,7 @@ impl Error for EngineError {
             Self::Array(err) => Some(err),
             Self::Iter(err) => Some(err),
             Self::Verified(err) => Some(err),
+            Self::Simd(err) => Some(err),
         }
     }
 }
@@ -2212,5 +2412,155 @@ mod tests {
         let hop_mem = hop_quant.source().unwrap();
         assert_eq!(hop_mem.downcast_ref::<MemError>(), Some(&mem_err));
         assert!(hop_mem.source().is_none());
+    }
+
+    #[test]
+    fn simd_error_display_codes_and_source() {
+        let cases = [
+            (
+                SimdError::IeeeException {
+                    op: "div",
+                    flags: 0b0000_1010,
+                },
+                ErrorCode::SimdIeeeException,
+                "floating-point exception in `div` (flags: 0x0A)",
+            ),
+            (
+                SimdError::UnsupportedArchTier {
+                    requested: "avx512",
+                },
+                ErrorCode::SimdUnsupportedArchTier,
+                "SIMD tier `avx512` is not supported",
+            ),
+            (
+                SimdError::InvalidBufferLength {
+                    op: "add_f64_slice",
+                    expected: 16,
+                    actual: 8,
+                },
+                ErrorCode::SimdInvalidBufferLength,
+                "slice length mismatch in `add_f64_slice`: expected 16 elements, got 8",
+            ),
+            (
+                SimdError::NonFiniteSpecialDomain { op: "y0" },
+                ErrorCode::SimdNonFiniteSpecialDomain,
+                "operation `y0` received a value outside its strict domain",
+            ),
+            (
+                SimdError::UnsupportedDType {
+                    op: "sin_f64_slice",
+                    dtype: String::from("str"),
+                },
+                ErrorCode::SimdUnsupportedDType,
+                "operation `sin_f64_slice` does not support dtype `str`",
+            ),
+            (
+                SimdError::AlignmentError {
+                    required: 64,
+                    actual_offset: 4,
+                },
+                ErrorCode::SimdAlignmentError,
+                "aligned kernel requires 64-byte alignment, slice offset is 4",
+            ),
+            (
+                SimdError::CoeffValidationFailed { table: "sin_coeff" },
+                ErrorCode::SimdCoeffValidationFailed,
+                "polynomial constant table `sin_coeff` failed validation",
+            ),
+            (
+                SimdError::InvalidFloatFormatParam { reason: "zero dst" },
+                ErrorCode::SimdInvalidFloatFormatParam,
+                "invalid float format parameter: zero dst",
+            ),
+        ];
+        for (err, expected_code, needle) in cases {
+            assert_eq!(err.code(), expected_code);
+            let rendered = err.to_string();
+            let prefix = format!("bopix::SimdError [{expected_code}]: ");
+            assert!(
+                rendered.starts_with(&prefix),
+                "expected prefix `{prefix}` in `{rendered}`"
+            );
+            assert!(rendered.contains(needle));
+            assert!(err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn simd_error_wrapping_and_engine_source() {
+        let mem_err = MemError::OutOfMemory { requested: 256 };
+        let wrapped_mem = SimdError::from(mem_err.clone());
+        assert_eq!(wrapped_mem.code(), ErrorCode::MemOutOfMemory);
+        assert_eq!(wrapped_mem.to_string(), mem_err.to_string());
+        assert_eq!(
+            wrapped_mem
+                .source()
+                .and_then(|s| s.downcast_ref::<MemError>()),
+            Some(&mem_err)
+        );
+
+        let dtype_err = DTypeError::UnknownWireId { wire_id: 99 };
+        let wrapped_dtype = SimdError::from(dtype_err.clone());
+        assert_eq!(wrapped_dtype.code(), ErrorCode::DTypeUnknownWireId);
+        assert_eq!(wrapped_dtype.to_string(), dtype_err.to_string());
+        assert_eq!(
+            wrapped_dtype
+                .source()
+                .and_then(|s| s.downcast_ref::<DTypeError>()),
+            Some(&dtype_err)
+        );
+
+        let array_err = ArrayError::InvalidBitOrder;
+        let wrapped_array = SimdError::from(array_err.clone());
+        assert_eq!(wrapped_array.code(), ErrorCode::ArrayInvalidBitOrder);
+        assert_eq!(wrapped_array.to_string(), array_err.to_string());
+        assert_eq!(
+            wrapped_array
+                .source()
+                .and_then(|s| s.downcast_ref::<ArrayError>()),
+            Some(&array_err)
+        );
+
+        let iter_err = IterError::ReduceAtEmptyIndex;
+        let wrapped_iter = SimdError::from(iter_err.clone());
+        assert_eq!(wrapped_iter.code(), ErrorCode::IterReduceAtEmptyIndex);
+        assert_eq!(wrapped_iter.to_string(), iter_err.to_string());
+        assert_eq!(
+            wrapped_iter
+                .source()
+                .and_then(|s| s.downcast_ref::<IterError>()),
+            Some(&iter_err)
+        );
+
+        let engine: EngineError = wrapped_array.clone().into();
+        assert_eq!(engine.code(), ErrorCode::ArrayInvalidBitOrder);
+        assert!(engine.to_string().contains("[E0224]"));
+        assert_eq!(
+            engine.source().and_then(|s| s.downcast_ref::<SimdError>()),
+            Some(&wrapped_array)
+        );
+        assert_eq!(
+            engine
+                .source()
+                .and_then(Error::source)
+                .and_then(|s| s.downcast_ref::<ArrayError>()),
+            Some(&array_err)
+        );
+
+        let simd_direct = SimdError::NonFiniteSpecialDomain { op: "y1" };
+        let direct: EngineError = simd_direct.clone().into();
+        assert_eq!(direct.code(), ErrorCode::SimdNonFiniteSpecialDomain);
+        assert!(direct.to_string().starts_with("bopix::SimdError [E0604]: "));
+        assert_eq!(
+            direct.source().and_then(|s| s.downcast_ref::<SimdError>()),
+            Some(&simd_direct)
+        );
+    }
+
+    #[test]
+    fn simd_and_engine_errors_are_send_sync_static() {
+        fn assert_send_sync_static<T: Send + Sync + 'static>() {}
+        assert_send_sync_static::<SimdError>();
+        assert_send_sync_static::<EngineError>();
     }
 }

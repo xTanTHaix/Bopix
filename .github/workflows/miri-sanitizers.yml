@@ -34,6 +34,7 @@ jobs:
           - bopix-array
           - bopix-verified
           - bopix-iter
+          - bopix-simd
     steps:
       - uses: actions/checkout@v6
         with:

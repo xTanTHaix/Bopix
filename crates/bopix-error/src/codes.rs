@@ -177,6 +177,23 @@ pub enum ErrorCode {
     VerifiedNonFiniteValue = 557,
     /// Fast-math canary detected a broken IEEE rounding or EFT invariant.
     VerifiedEftInvariantViolated = 558,
+
+    /// Floating-point exception raised under `ErrAction::Raise` policy.
+    SimdIeeeException = 601,
+    /// Caller requested a `SimdTier` unsupported by the current CPU or build.
+    SimdUnsupportedArchTier = 602,
+    /// Slice kernel invoked with mismatched `lhs` / `rhs` / `dst` lengths.
+    SimdInvalidBufferLength = 603,
+    /// Strict special-function call rejected an invalid domain value.
+    SimdNonFiniteSpecialDomain = 604,
+    /// Kernel does not support the provided element dtype.
+    SimdUnsupportedDType = 605,
+    /// Explicitly aligned kernel called with an unaligned slice.
+    SimdAlignmentError = 606,
+    /// Internal self-check detected a malformed polynomial constant table.
+    SimdCoeffValidationFailed = 607,
+    /// Invalid parameter passed to a batch float converter.
+    SimdInvalidFloatFormatParam = 608,
 }
 
 impl ErrorCode {
@@ -276,6 +293,15 @@ impl ErrorCode {
             557 => Some(Self::VerifiedNonFiniteValue),
             558 => Some(Self::VerifiedEftInvariantViolated),
 
+            601 => Some(Self::SimdIeeeException),
+            602 => Some(Self::SimdUnsupportedArchTier),
+            603 => Some(Self::SimdInvalidBufferLength),
+            604 => Some(Self::SimdNonFiniteSpecialDomain),
+            605 => Some(Self::SimdUnsupportedDType),
+            606 => Some(Self::SimdAlignmentError),
+            607 => Some(Self::SimdCoeffValidationFailed),
+            608 => Some(Self::SimdInvalidFloatFormatParam),
+
             _ => None,
         }
     }
@@ -291,6 +317,7 @@ impl ErrorCode {
             401..=499 => "QuantError",
             501..=549 => "IterError",
             551..=599 => "VerifiedError",
+            601..=699 => "SimdError",
             _ => "EngineError",
         }
     }
@@ -387,11 +414,19 @@ mod tests {
         ErrorCode::VerifiedOverflow,
         ErrorCode::VerifiedNonFiniteValue,
         ErrorCode::VerifiedEftInvariantViolated,
+        ErrorCode::SimdIeeeException,
+        ErrorCode::SimdUnsupportedArchTier,
+        ErrorCode::SimdInvalidBufferLength,
+        ErrorCode::SimdNonFiniteSpecialDomain,
+        ErrorCode::SimdUnsupportedDType,
+        ErrorCode::SimdAlignmentError,
+        ErrorCode::SimdCoeffValidationFailed,
+        ErrorCode::SimdInvalidFloatFormatParam,
     ];
 
     #[test]
     fn all_error_codes_unique_bijective_and_formatted() {
-        assert_eq!(ALL_CODES.len(), 78);
+        assert_eq!(ALL_CODES.len(), 86);
         for (i, &code) in ALL_CODES.iter().enumerate() {
             assert_eq!(ErrorCode::from_u16(code.as_u16()), Some(code));
             for &other in &ALL_CODES[(i + 1)..] {
@@ -399,7 +434,7 @@ mod tests {
             }
         }
         for unknown in [
-            0, 100, 111, 200, 227, 300, 314, 400, 411, 500, 512, 550, 559, 600, 9999,
+            0, 100, 111, 200, 227, 300, 314, 400, 411, 500, 512, 550, 559, 600, 609, 699, 700, 9999,
         ] {
             assert_eq!(ErrorCode::from_u16(unknown), None);
         }
@@ -417,8 +452,12 @@ mod tests {
             "E0551"
         );
         assert_eq!(ErrorCode::VerifiedEftInvariantViolated.to_string(), "E0558");
+        assert_eq!(ErrorCode::SimdIeeeException.to_string(), "E0601");
+        assert_eq!(ErrorCode::SimdInvalidFloatFormatParam.to_string(), "E0608");
         assert_eq!(ErrorCode::MemBudgetExceeded.category(), "MemError");
         assert_eq!(ErrorCode::DTypeInvalidBoolByte.category(), "DTypeError");
         assert_eq!(ErrorCode::QuantNonFiniteInput.category(), "QuantError");
+        assert_eq!(ErrorCode::SimdUnsupportedDType.category(), "SimdError");
+        assert_eq!(ErrorCode::SimdAlignmentError.category(), "SimdError");
     }
 }

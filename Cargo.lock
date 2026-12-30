@@ -50,6 +50,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "bopix-simd"
+version = "0.1.0"
+dependencies = [
+ "bopix-array",
+ "bopix-dtype",
+ "bopix-error",
+ "bopix-iter",
+ "bopix-mem",
+ "bopix-verified",
+]
+
+[[package]]
 name = "bopix-verified"
 version = "0.1.0"
 dependencies = [

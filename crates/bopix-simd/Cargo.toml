@@ -1,0 +1,26 @@
+[package]
+name = "bopix-simd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Multi-ISA SIMD dispatch, IEEE error context, and pure-Rust math kernels for bopix"
+publish.workspace = true
+
+[features]
+default = ["std"]
+std = ["bopix-mem/std", "bopix-error/std", "bopix-dtype/std", "bopix-array/std", "bopix-iter/std", "bopix-verified/std"]
+avx512 = []
+f16c = []
+
+[dependencies]
+bopix-error = { workspace = true }
+bopix-dtype = { workspace = true }
+bopix-mem = { workspace = true }
+bopix-array = { workspace = true }
+bopix-iter = { workspace = true }
+bopix-verified = { workspace = true }
+
+[lints]
+workspace = true

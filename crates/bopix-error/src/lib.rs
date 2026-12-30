@@ -17,5 +17,5 @@ pub use codes::ErrorCode;
 pub use diagnostic::format_broadcast_mismatch;
 pub use types::{
     ArrayError, BroadcastMismatch, DTypeError, EngineError, IterError, MemError, QuantError,
-    VerifiedError,
+    SimdError, VerifiedError,
 };

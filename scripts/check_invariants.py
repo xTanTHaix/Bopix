@@ -28,7 +28,16 @@ ALLOWED_UNSAFE_FILES = {
     "crates/bopix-mem/src/raw_buffer.rs",
     "crates/bopix-mem/src/shared_buffer.rs",
     "crates/bopix-mem/src/sync.rs",
+    "crates/bopix-simd/src/arch/mod.rs",
+    "crates/bopix-simd/src/arch/x86_sse42.rs",
+    "crates/bopix-simd/src/arch/x86_avx2_fma.rs",
+    "crates/bopix-simd/src/arch/x86_avx512.rs",
+    "crates/bopix-simd/src/arch/x86_f16c.rs",
+    "crates/bopix-simd/src/arch/aarch64_neon.rs",
+    "crates/bopix-simd/src/arch/wasm_simd128.rs",
 }
+
+DENY_UNSAFE_CRATES = {"bopix-simd"}
 
 BINDING_CRATES_ALLOWING_EXTERNAL_DEPS = {"bopix-py"}
 
@@ -43,6 +52,7 @@ FORBIDDEN_PROD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 FORBIDDEN_COMMENT_MARKERS = re.compile(r"\b(TODO|FIXME)\b")
 UNSAFE_CODE_TOKEN = re.compile(r"\bunsafe\s*(\{|\bfn\b|\bimpl\b|\btrait\b|\bextern\b|\bmod\b)")
 FORBID_UNSAFE_ATTR = re.compile(r"#!\[\s*forbid\s*\(\s*unsafe_code\s*\)\s*\]")
+DENY_UNSAFE_ATTR = re.compile(r"#!\[\s*deny\s*\(\s*unsafe_code\s*\)\s*\]")
 
 
 def strip_comments_and_strings(source: str) -> tuple[str, list[tuple[int, str]]]:
@@ -207,7 +217,14 @@ def check_source_files(errors: list[str]) -> None:
             continue
         crate_name = crate_dir.name
         lib_text = lib_rs.read_text(encoding="utf-8")
-        if crate_name != "bopix-mem" and not FORBID_UNSAFE_ATTR.search(lib_text):
+        if crate_name == "bopix-mem":
+            pass
+        elif crate_name in DENY_UNSAFE_CRATES:
+            if not DENY_UNSAFE_ATTR.search(lib_text):
+                errors.append(
+                    f"crates/{crate_name}/src/lib.rs: missing #![deny(unsafe_code)]"
+                )
+        elif not FORBID_UNSAFE_ATTR.search(lib_text):
             errors.append(
                 f"crates/{crate_name}/src/lib.rs: missing #![forbid(unsafe_code)]"
             )

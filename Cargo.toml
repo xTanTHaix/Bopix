@@ -8,6 +8,7 @@ members = [
     "crates/bopix-array",
     "crates/bopix-verified",
     "crates/bopix-iter",
+    "crates/bopix-simd",
 ]
 default-members = [
     "crates/bopix-error",
@@ -17,6 +18,7 @@ default-members = [
     "crates/bopix-array",
     "crates/bopix-verified",
     "crates/bopix-iter",
+    "crates/bopix-simd",
 ]
 
 [workspace.package]
@@ -33,6 +35,7 @@ bopix-mem = { path = "crates/bopix-mem", default-features = false }
 bopix-dtype = { path = "crates/bopix-dtype", default-features = false }
 bopix-array = { path = "crates/bopix-array", default-features = false }
 bopix-verified = { path = "crates/bopix-verified", default-features = false }
+bopix-iter = { path = "crates/bopix-iter", default-features = false }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

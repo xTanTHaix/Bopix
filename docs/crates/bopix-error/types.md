@@ -2,13 +2,13 @@
 title: "crates/bopix-error/src/types.rs"
 crate: bopix-error
 source: crates/bopix-error/src/types.rs
-source_sha256: 8853ed4d028c
+source_sha256: 2966a36b7a3c
 status: active
 phase: P1
-last_updated: 2026-12-28
+last_updated: 2026-12-31
 ---
 
-> **Lead Paragraph:** Defines the six domain-specific error enumerations (`MemError`, `DTypeError`, `QuantError`, `ArrayError`, `VerifiedError`, `IterError`), the `BroadcastMismatch` payload struct, and the unified top-level `EngineError` wrapper. Every enum derives `Clone, Eq, PartialEq, Debug`, is marked `#[non_exhaustive]`, exposes `const fn code(&self) -> ErrorCode`, and implements `Display` plus `core::error::Error` with explicit `source()` chaining.
+> **Lead Paragraph:** Defines the seven domain-specific error enumerations (`MemError`, `DTypeError`, `QuantError`, `ArrayError`, `VerifiedError`, `IterError`, `SimdError`), the `BroadcastMismatch` payload struct, and the unified top-level `EngineError` wrapper. Every enum derives `Clone, Eq, PartialEq, Debug`, is marked `#[non_exhaustive]`, exposes `const fn code(&self) -> ErrorCode`, and implements `Display` plus `core::error::Error` with explicit `source()` chaining.
 
 ## Inputs & Outputs
 
@@ -140,9 +140,28 @@ Public fields: `op: &'static str`, `lhs_shape: Vec<usize>`, `rhs_shape: Vec<usiz
 | `Array(ArrayError)` | wrapped | delegates to inner `code()` |
 | `Verified(VerifiedError)` | wrapped | delegates to inner `code()` |
 
+### `SimdError` (codes `601..=608`, wraps `MemError`, `DTypeError`, `ArrayError`, `IterError`)
+
+| Variant | Fields | `ErrorCode` |
+| --- | --- | --- |
+| `IeeeException` | `op: &'static str`, `flags: u8` | `SimdIeeeException` (`601`) |
+| `UnsupportedArchTier` | `requested: &'static str` | `SimdUnsupportedArchTier` (`602`) |
+| `InvalidBufferLength` | `op: &'static str`, `expected: usize`, `actual: usize` | `SimdInvalidBufferLength` (`603`) |
+| `NonFiniteSpecialDomain` | `op: &'static str` | `SimdNonFiniteSpecialDomain` (`604`) |
+| `UnsupportedDType` | `op: &'static str`, `dtype: String` | `SimdUnsupportedDType` (`605`) |
+| `AlignmentError` | `required: usize`, `actual_offset: usize` | `SimdAlignmentError` (`606`) |
+| `CoeffValidationFailed` | `table: &'static str` | `SimdCoeffValidationFailed` (`607`) |
+| `InvalidFloatFormatParam` | `reason: &'static str` | `SimdInvalidFloatFormatParam` (`608`) |
+| `Mem(MemError)` | wrapped | delegates to inner `code()` |
+| `DType(DTypeError)` | wrapped | delegates to inner `code()` |
+| `Array(ArrayError)` | wrapped | delegates to inner `code()` |
+| `Iter(IterError)` | wrapped | delegates to inner `code()` |
+
+Implements `From<T>` for `MemError`, `DTypeError`, `ArrayError`, and `IterError`. In `Display`, domain variants format via `write_diag` as `bopix::SimdError [E06XX]: ...` (with `IeeeException` rendering `flags` as `0x{flags:02X}`), while wrapped variants delegate directly to the inner error's `Display`. `Error::source()` returns `Some(err)` for the four wrapped variants and `None` for the eight domain variants.
+
 ### `EngineError` (top-level wrapper)
 
-Variants: `Mem(MemError)`, `DType(DTypeError)`, `Quant(QuantError)`, `Array(ArrayError)`, `Iter(IterError)`, `Verified(VerifiedError)`. Implements `From<T>` for all six domain enums, delegates `code()`, `Display`, and `Error::source()` directly to the wrapped variant.
+Variants: `Mem(MemError)`, `DType(DTypeError)`, `Quant(QuantError)`, `Array(ArrayError)`, `Iter(IterError)`, `Verified(VerifiedError)`, `Simd(SimdError)`. Implements `From<T>` for all seven domain enums, delegates `code()`, `Display`, and `Error::source()` directly to the wrapped variant.
 
 ## Algorithm & Dataflow
 
@@ -156,6 +175,7 @@ flowchart LR
     quant["QuantError"]
     array["ArrayError"]
     iter["IterError"]
+    simd["SimdError"]
     engine["EngineError"]
 
     mem --> quant
@@ -167,12 +187,17 @@ flowchart LR
     dtype --> iter
     array --> iter
     verified --> iter
+    mem --> simd
+    dtype --> simd
+    array --> simd
+    iter --> simd
     mem --> engine
     dtype --> engine
     quant --> engine
     array --> engine
     iter --> engine
     verified --> engine
+    simd --> engine
 ```
 
 - **Complexity & Layout:** `code()`, `From`, and `source()` are O(1) match/tag operations. `ArrayError::BroadcastMismatch` boxes its payload (`Box<BroadcastMismatch>`) so `BroadcastMismatch`'s two `Vec<usize>` fields and metadata do not bloat every `Result<T, ArrayError>` on the stack.
@@ -181,13 +206,13 @@ flowchart LR
 ## Invariants & Edge Cases
 
 - `#![no_std]` compatible (imports `alloc::{boxed::Box, string::String, vec::Vec}`, `core::{error::Error, fmt}`). Uses `core::error::Error` directly (available without `std`).
-- **`#[non_exhaustive]`:** All seven error enums forbid exhaustive downstream matching without a wildcard arm.
-- **Formatting invariants:** `DTypeError::InvalidBoolByte` formats bytes as `0x{byte:02X}`; `VerifiedError::InvalidIntervalBounds` formats IEEE 754 bit patterns as `0x{lo_bits:016X}` / `0x{hi_bits:016X}` (avoiding lossy float formatting for NaN payloads). `ArrayError::OffsetOutOfBounds` uses `i128` bounds so negative strides and large capacities cannot overflow during diagnostic reporting.
-- **Source chain integrity:** Deep nesting such as `EngineError -> IterError -> ArrayError -> QuantError -> MemError` preserves every intermediate node through `core::error::Error::source()` down to the leaf error whose `source()` returns `None`.
+- **`#[non_exhaustive]`:** All eight error enums forbid exhaustive downstream matching without a wildcard arm.
+- **Formatting invariants:** `DTypeError::InvalidBoolByte` formats bytes as `0x{byte:02X}`; `SimdError::IeeeException` formats `flags` as `0x{flags:02X}`; `VerifiedError::InvalidIntervalBounds` formats IEEE 754 bit patterns as `0x{lo_bits:016X}` / `0x{hi_bits:016X}` (avoiding lossy float formatting for NaN payloads). `ArrayError::OffsetOutOfBounds` uses `i128` bounds so negative strides and large capacities cannot overflow during diagnostic reporting.
+- **Source chain integrity:** Deep nesting such as `EngineError -> IterError -> ArrayError -> QuantError -> MemError` and `EngineError -> SimdError -> ArrayError` preserves every intermediate node through `core::error::Error::source()` down to the leaf error whose `source()` returns `None`. Unit tests also assert `SimdError` and `EngineError` implement `Send + Sync + 'static`.
 - **No `unsafe`:** Inherits `#![forbid(unsafe_code)]` from [lib.md](./lib.md).
 
 ## Connections
 
 - Source: [types.rs](../../../crates/bopix-error/src/types.rs)
 - Calls / uses: [codes.md](./codes.md) (`ErrorCode`), [diagnostic.md](./diagnostic.md) (`format_broadcast_mismatch`)
-- Used by: [lib.md](./lib.md), [diagnostic.md](./diagnostic.md) (`BroadcastMismatch`), and `bopix-mem` ([aligned_alloc.md](../bopix-mem/aligned_alloc.md), [export_guard.md](../bopix-mem/export_guard.md), [governor.md](../bopix-mem/governor.md), [pool.md](../bopix-mem/pool.md), [raw_buffer.md](../bopix-mem/raw_buffer.md), [shared_buffer.md](../bopix-mem/shared_buffer.md), [sync.md](../bopix-mem/sync.md))
+- Used by: [lib.md](./lib.md), [diagnostic.md](./diagnostic.md) (`BroadcastMismatch`), `bopix-mem` ([aligned_alloc.md](../bopix-mem/aligned_alloc.md), [export_guard.md](../bopix-mem/export_guard.md), [governor.md](../bopix-mem/governor.md), [pool.md](../bopix-mem/pool.md), [raw_buffer.md](../bopix-mem/raw_buffer.md), [shared_buffer.md](../bopix-mem/shared_buffer.md), [sync.md](../bopix-mem/sync.md)), and [`bopix-simd`](../bopix-simd/README.md)
